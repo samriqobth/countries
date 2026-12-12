@@ -54,7 +54,13 @@ class Helper
             return coollect();
         }
 
-        $decoded = json5_decode($this->loadFile($file), true);
+        // Bundled runtime datasets use strict JSON. Reject non-standard syntax rather
+        // than depending on the historical JSON5 parser.
+        try {
+            $decoded = json_decode($this->loadFile($file), true, 512, JSON_THROW_ON_ERROR);
+        } catch (\JsonException $exception) {
+            throw new Exception("Error decoding json file: $file", 0, $exception);
+        }
 
         if (\is_null($decoded)) {
             throw new Exception("Error decoding json file: $file");
